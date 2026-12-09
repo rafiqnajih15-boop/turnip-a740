@@ -1,0 +1,30 @@
+name: Build Turnip A740 Lean
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract source
+        run: unzip -q Adreno-Tools-Drivers-886.6-A740-lean.zip
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build unzip flex bison git perl python3-pip glslang-tools curl zip
+          pip3 install --break-system-packages meson mako
+      - name: Build driver
+        run: bash Adreno-Tools-Drivers-886.6/build_turnip_a740.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turnip-v27.0.0-R3-A740
+          path: Adreno-Tools-Drivers-886.6/turnip_workdir/Turnip_v27.0.0-R3-A740.zip
+          if-no-files-found: error
